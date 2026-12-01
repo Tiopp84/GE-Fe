@@ -19,6 +19,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  UserRound,
   Volume2,
   X,
 } from "lucide-react";
@@ -52,6 +53,12 @@ const navGroups: NavGroup[] = [
     title: "TỔNG QUAN",
     items: [
       { href: "/", label: "Trang chủ", icon: <Home className="h-[17px] w-[17px]" /> },
+      {
+        href: "/account",
+        label: "Tài khoản",
+        icon: <UserRound className="h-[17px] w-[17px]" />,
+        match: ["/account"],
+      },
     ],
   },
   {
@@ -108,7 +115,12 @@ const breadcrumbLabels: Record<string, string> = {
 };
 
 /** Các trang auth công khai, không dùng layout có sidebar. */
-const publicAuthPaths = new Set(["/login", "/register"]);
+const publicAuthPaths = new Set([
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+]);
 
 function NavLink({
   href,
@@ -275,15 +287,34 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="border-t border-line px-4 py-3">
         {status === "authenticated" && user ? (
           <div className="flex items-center gap-2.5 rounded-xl px-2 py-2">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#e9eefb] text-[11px] font-bold text-navy">
+            <Link
+              href="/account"
+              onClick={onNavigate}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9eefb] text-[11px] font-bold text-navy hover:bg-[#dde7fd]"
+              aria-label="Tài khoản của tôi"
+            >
               {(user.email ?? "U").slice(0, 2).toUpperCase()}
-            </span>
+            </Link>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[12px] font-bold text-navy">{user.email}</p>
+              <Link
+                href="/account"
+                onClick={onNavigate}
+                className="block truncate text-[12px] font-bold text-navy hover:underline"
+              >
+                {user.email}
+              </Link>
               <p className="text-[10px] text-muted">
                 {isAdmin ? "Admin" : "User"} · Supabase Auth
               </p>
             </div>
+            <Link
+              href="/account"
+              onClick={onNavigate}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-[#f3f6fc] hover:text-navy"
+              aria-label="Đổi mật khẩu"
+            >
+              <UserRound className="h-4 w-4" aria-hidden="true" />
+            </Link>
             <button
               type="button"
               onClick={signOut}

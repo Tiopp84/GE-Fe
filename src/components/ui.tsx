@@ -11,6 +11,7 @@ import {
   type ButtonHTMLAttributes,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { Check, Gauge, Volume2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/lib/settings";
@@ -431,6 +432,11 @@ export function Modal({
   width?: "sm" | "md" | "lg";
 }) {
   const titleId = useId();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -446,47 +452,54 @@ export function Modal({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   const widths = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl" };
 
-  return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+  // Portal ra body: ancestor có `backdrop-filter`/`transform` (header sticky)
+  // sẽ tạo containing block khiến `fixed` bị neo sai và modal bị cắt.
+  return createPortal(
+    <div className="fixed inset-0 z-[80] overflow-y-auto">
       <button
         type="button"
         aria-label="Đóng hộp thoại"
         onClick={onClose}
-        className="absolute inset-0 bg-navy/35 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-navy/35 backdrop-blur-[2px]"
       />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={cn(
-          "relative z-10 w-full rounded-2xl border border-line bg-white p-6 shadow-2xl animate-fade-up",
-          widths[width],
-        )}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id={titleId} className="text-lg font-bold text-navy">
-              {title}
-            </h2>
-            {description ? <p className="mt-1 text-sm leading-6 text-muted">{description}</p> : null}
+      <div className="flex min-h-full items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          className={cn(
+            "relative z-10 max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-2xl animate-fade-up",
+            widths[width],
+          )}
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 id={titleId} className="text-lg font-bold text-navy">
+                {title}
+              </h2>
+              {description ? (
+                <p className="mt-1 text-sm leading-6 text-muted">{description}</p>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Đóng"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-[#f3f6fc] hover:text-navy"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Đóng"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-[#f3f6fc] hover:text-navy"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+          {children ? <div className="mt-4">{children}</div> : null}
+          {footer ? <div className="mt-6 flex flex-wrap justify-end gap-2">{footer}</div> : null}
         </div>
-        {children ? <div className="mt-4">{children}</div> : null}
-        {footer ? <div className="mt-6 flex flex-wrap justify-end gap-2">{footer}</div> : null}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -95,9 +95,17 @@ export function LoginForm() {
           </div>
 
           <div>
-            <label htmlFor="login-password" className="text-[11px] font-semibold text-navy">
-              Mật khẩu
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="login-password" className="text-[11px] font-semibold text-navy">
+                Mật khẩu
+              </label>
+              <Link
+                href="/forgot-password"
+                className="text-[10px] font-semibold text-[#2457b8] hover:underline"
+              >
+                Quên mật khẩu?
+              </Link>
+            </div>
             <input
               id="login-password"
               type="password"

@@ -95,3 +95,64 @@ export interface WritingReviewResponse {
   reason?: string;
   notice?: string;
 }
+
+export type ContentItemType =
+  | "vocabulary"
+  | "grammar"
+  | "exercise"
+  | "reading"
+  | "listening"
+  | "writing"
+  | "speaking";
+
+export type ContentStatus = "draft" | "review" | "published" | "archived";
+export type RightsStatus = "original" | "licensed" | "reference_only" | "unknown";
+
+export interface AdminLesson {
+  id: string;
+  publicId: string;
+  number: number;
+  level: string;
+  title: string;
+  subtitle: string;
+  objectives: string[];
+  bookReference: string | null;
+  available: boolean;
+  status: ContentStatus;
+  sortOrder: number;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  itemCount?: number;
+}
+
+export interface AdminContentItem {
+  id: string;
+  publicId: string;
+  type: ContentItemType;
+  lessonId: string;
+  lessonPublicId: string | null;
+  lessonTitle: string | null;
+  externalKey: string;
+  sortOrder: number;
+  data: Record<string, unknown>;
+  status: ContentStatus;
+  rightsStatus: RightsStatus;
+  publishable: boolean;
+  schemaVersion: number;
+  contentVersion: string;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  actorId: string | null;
+  actorEmail: string | null;
+  action: string;
+  entityType: string;
+  entityId: string;
+  details: Record<string, unknown>;
+  createdAt: string;
+}
